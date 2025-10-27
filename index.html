@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planter Area and Cost Calculator</title>
+    <!-- PWA Additions -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Planter Calculator">
+    <link rel="apple-touch-icon" href="icon-192.png"> <!-- Optional: Add a 192x192 PNG icon -->
+    <!-- End PWA Additions -->
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .form-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 0 auto;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .input-group {
+            margin-bottom: 24px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        .input-group input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .extra-inputs {
+            display: flex;
+            gap: 12px;
+        }
+        .extra-inputs .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .calculate-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .calculate-btn:hover {
+            background-color: #0056b3;
+        }
+        #output {
+            margin-top: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        #output h3 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        #output .summary {
+            text-align: center;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+        }
+        #output .summary div {
+            margin: 12px 0;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 8px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 6px;
+        }
+        #output .show-more-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #output .show-more-btn:hover {
+            background-color: #218838;
+        }
+        #details {
+            display: none;
+        }
+        #details table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        #details td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 1em;
+        }
+        #details tr:last-child td {
+            border-bottom: none;
+        }
+        .hidden {
+            display: none;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .form-container {
+                padding: 20px;
+                border-radius: 8px;
+            }
+            h1 {
+                font-size: 1.6em;
+            }
+            .radio-group {
+                flex-direction: column;
+                gap: 12px;
+                padding: 15px;
+            }
+            .extra-inputs {
+                flex-direction: column;
+                gap: 0;
+            }
+            .extra-inputs .input-group {
+                margin-bottom: 24px;
+            }
+            .input-group input {
+                font-size: 18px;
+                padding: 14px;
+            }
+            #output {
+                padding: 15px;
+                margin-top: 20px;
+            }
+            #output .summary {
+                font-size: 1.2em;
+            }
+            #details td {
+                display: block;
+                width: 100%;
+                padding: 15px 12px;
+                border-bottom: 1px solid #dee2e6;
+            }
+            #details td:before {
+                content: attr(data-label) ": ";
+                font-weight: bold;
+                display: block;
+                margin-bottom: 5px;
+                color: #555;
+            }
+            .show-more-btn {
+                width: 100%;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Planter Area and Cost Calculator</h1>
+    <div class="form-container">
+        <div class="input-group">
+            <label>Planter Type:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="type" value="round" checked onchange="toggleInputs()"> Round</label>
+                <label><input type="radio" name="type" value="rect" onchange="toggleInputs()"> Rectangular</label>
+            </div>
+        </div>
+
+        <div id="roundExtra">
+            <div class="input-group">
+                <label for="diam">Diameter (inches):</label>
+                <input type="number" id="diam" step="0.01" min="0" placeholder="e.g., 12">
+            </div>
+        </div>
+
+        <div id="rectExtra" class="hidden">
+            <div class="extra-inputs">
+                <div class="input-group">
+                    <label for="len">Length (inches):</label>
+                    <input type="number" id="len" step="0.01" min="0" placeholder="e.g., 12">
+                </div>
+                <div class="input-group">
+                    <label for="bread">Breadth (inches):</label>
+                    <input type="number" id="bread" step="0.01" min="0" placeholder="e.g., 8">
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="height">Height (inches):</label>
+            <input type="number" id="height" step="0.01" min="0" placeholder="e.g., 10">
+        </div>
+
+        <div class="input-group">
+            <label for="gsm">Fiber GSM:</label>
+            <input type="number" id="gsm" step="1" min="0" placeholder="e.g., 350">
+        </div>
+
+        <div class="input-group">
+            <label for="rate">Rate per kg (currency unit):</label>
+            <input type="number" id="rate" step="0.01" min="0" placeholder="e.g., 10.50">
+        </div>
+
+        <button class="calculate-btn" type="button" onclick="calculate()">Calculate</button>
+
+        <div id="output"></div>
+        <p>Made by Gaurav</p>
+    </div>
+
+    <script>
+        function toggleInputs() {
+            const isRound = document.querySelector('input[name="type"]:checked').value === 'round';
+            document.getElementById('roundExtra').classList.toggle('hidden', !isRound);
+            document.getElementById('rectExtra').classList.toggle('hidden', isRound);
+        }
+
+        function toggleDetails() {
+            const details = document.getElementById('details');
+            const btn = document.querySelector('.show-more-btn');
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                btn.textContent = 'Show Less';
+            } else {
+                details.style.display = 'none';
+                btn.textContent = 'Show More';
+            }
+        }
+
+        function calculate() {
+            const type = document.querySelector('input[name="type"]:checked').value;
+            const conv = 0.00064516; // inches² to m²
+            let areaInches = 0;
+            let valid = true;
+
+            const height = parseFloat(document.getElementById('height').value);
+            if (isNaN(height) || height <= 0) {
+                alert('Please enter a valid height.');
+                valid = false;
+            }
+
+            if (type === 'round') {
+                const diam = parseFloat(document.getElementById('diam').value);
+                if (isNaN(diam) || diam <= 0) {
+                    alert('Please enter a valid diameter.');
+                    valid = false;
+                } else {
+                    const r = diam / 2;
+                    const bottom = Math.PI * r * r;
+                    const sides = (height + 3) * Math.PI * diam;
+                    areaInches = bottom + sides;
+                }
+            } else {
+                const len = parseFloat(document.getElementById('len').value);
+                const bread = parseFloat(document.getElementById('bread').value);
+                if (isNaN(len) || len <= 0 || isNaN(bread) || bread <= 0) {
+                    alert('Please enter valid length and breadth.');
+                    valid = false;
+                } else {
+                    areaInches = 2 * (bread * height) + 2 * (len * height) + (len * bread);
+                }
+            }
+
+            if (!valid) return;
+
+            const areaMeters = areaInches * conv;
+            const gsm = parseFloat(document.getElementById('gsm').value);
+            if (isNaN(gsm) || gsm <= 0) {
+                alert('Please enter a valid Fiber GSM.');
+                return;
+            }
+            const fiberGrams = areaMeters * gsm;
+            const resinGrams = fiberGrams * 5;
+            const powderGrams = fiberGrams * 2;
+            const totalGrams = fiberGrams + resinGrams + powderGrams;
+            const totalKg = totalGrams / 1000;
+
+            const rate = parseFloat(document.getElementById('rate').value);
+            if (isNaN(rate) || rate < 0) {
+                alert('Please enter a valid rate per kg.');
+                return;
+            }
+            const totalPrice = totalKg * rate;
+
+            document.getElementById('output').innerHTML = `
+                <h3>Calculation Results</h3>
+                <div class="summary">
+                    <div>Total Weight: ${totalKg.toFixed(3)} kg</div>
+                    <div>Total Price: ${totalPrice.toFixed(2)}</div>
+                </div>
+                <button class="show-more-btn" onclick="toggleDetails()">Show More</button>
+                <div id="details">
+                    <table>
+                        <tr><td data-label="Total Area (m²)">Total Area: ${areaMeters.toFixed(4)} m²</td></tr>
+                        <tr><td data-label="Fiber Weight (grams)">Fiber Weight: ${fiberGrams.toFixed(2)} g</td></tr>
+                        <tr><td data-label="Resin Weight (grams)">Resin Weight: ${resinGrams.toFixed(2)} g</td></tr>
+                        <tr><td data-label="Powder Weight (grams)">Powder Weight: ${powderGrams.toFixed(2)} g</td></tr>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Initialize
+        toggleInputs();
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
